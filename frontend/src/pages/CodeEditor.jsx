@@ -1,7 +1,10 @@
 
 import { useState } from "react";
+import Editor from "@monaco-editor/react";
 
 function CodeEditor({ onBack }) {
+  const [language, setLanguage] = useState("java");
+
   const [code, setCode] = useState(
 `public class Main {
     public static void main(String[] args) {
@@ -11,7 +14,6 @@ function CodeEditor({ onBack }) {
   );
 
   const [output, setOutput] = useState("");
-  const [language, setLanguage] = useState("Java");
 
   const runCode = () => {
     if (!code.trim()) {
@@ -24,6 +26,36 @@ function CodeEditor({ onBack }) {
     );
   };
 
+  const handleLanguageChange = (e) => {
+    const selectedLanguage = e.target.value;
+    setLanguage(selectedLanguage);
+
+    const templates = {
+      java: `public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello BO3!");
+    }
+}`,
+      python: `print("Hello BO3!")`,
+      c: `#include <stdio.h>
+
+int main() {
+    printf("Hello BO3!");
+    return 0;
+}`,
+      cpp: `#include <iostream>
+using namespace std;
+
+int main() {
+    cout << "Hello BO3!";
+    return 0;
+}`
+    };
+
+    setCode(templates[selectedLanguage]);
+    setOutput("");
+  };
+
   return (
     <div style={{
       minHeight: "100vh",
@@ -31,7 +63,9 @@ function CodeEditor({ onBack }) {
       padding: "30px",
       fontFamily: "Arial"
     }}>
-      <button onClick={onBack}>← Back to Dashboard</button>
+      <button onClick={onBack}>
+        ← Back to Dashboard
+      </button>
 
       <h1 style={{ color: "#171b3b", marginTop: "25px" }}>
         BO3 Code Editor
@@ -45,46 +79,62 @@ function CodeEditor({ onBack }) {
       }}>
         <h2>Problem 1: Hello World</h2>
 
-        <p style={{ marginTop: "12px" }}>
-          Write a program to print Hello World.
-        </p>
+        <p>Write a program to print Hello World.</p>
 
-        <div style={{ marginTop: "25px" }}>
+        <div style={{ marginTop: "20px" }}>
           <b>Programming Language: </b>
 
           <select
             value={language}
-            onChange={(e) => setLanguage(e.target.value)}
+            onChange={handleLanguageChange}
             style={{ padding: "10px", marginLeft: "10px" }}
           >
-            <option>Java</option>
-            <option>Python</option>
-            <option>C</option>
-            <option>C++</option>
+            <option value="java">Java</option>
+            <option value="python">Python</option>
+            <option value="c">C</option>
+            <option value="cpp">C++</option>
           </select>
         </div>
 
-        <h3 style={{ marginTop: "25px" }}>Write Your Code</h3>
+        <h3 style={{ marginTop: "25px" }}>
+          Write Your Code
+        </h3>
 
-        <textarea
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          spellCheck="false"
+        <div style={{
+          marginTop: "12px",
+          borderRadius: "10px",
+          overflow: "hidden",
+          border: "1px solid #30364d"
+        }}>
+          <Editor
+            height="400px"
+            language={language}
+            theme="vs-dark"
+            value={code}
+            onChange={(value) => setCode(value || "")}
+            options={{
+              fontSize: 15,
+              minimap: { enabled: true },
+              automaticLayout: true,
+              scrollBeyondLastLine: false,
+              wordWrap: "on",
+              tabSize: 4
+            }}
+          />
+        </div>
+
+        <button
+          onClick={runCode}
           style={{
-            width: "100%",
-            height: "300px",
-            background: "#171b2e",
-            color: "#8df5b0",
-            padding: "20px",
-            marginTop: "12px",
-            borderRadius: "10px",
-            fontSize: "15px",
-            fontFamily: "monospace",
-            boxSizing: "border-box"
+            marginTop: "20px",
+            padding: "12px 25px",
+            background: "#252b50",
+            color: "white",
+            border: "none",
+            borderRadius: "6px",
+            cursor: "pointer"
           }}
-        />
-
-        <button onClick={runCode} style={{ marginTop: "20px" }}>
+        >
           ▶ Run Code
         </button>
 
@@ -97,6 +147,7 @@ function CodeEditor({ onBack }) {
           minHeight: "100px"
         }}>
           <h3 style={{ color: "white" }}>Output</h3>
+
           <pre style={{ whiteSpace: "pre-wrap" }}>
             {output || "Your output will appear here..."}
           </pre>
