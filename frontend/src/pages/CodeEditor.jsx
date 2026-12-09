@@ -3,67 +3,113 @@ import { useState } from "react";
 import Editor from "@monaco-editor/react";
 
 function CodeEditor({ onBack }) {
-  const [language, setLanguage] = useState("java");
-
-  const [code, setCode] = useState(
-`public class Main {
-    public static void main(String[] args) {
-        System.out.println("Hello BO3!");
-    }
-}`
-  );
-
-  const [output, setOutput] = useState("");
-
-  const runCode = () => {
-    if (!code.trim()) {
-      setOutput("Please enter your code.");
-      return;
-    }
-
-    setOutput(
-      "Code submitted successfully!\n\nActual compilation and execution will be connected through the backend."
-    );
-  };
-
-  const handleLanguageChange = (e) => {
-    const selectedLanguage = e.target.value;
-    setLanguage(selectedLanguage);
-
-    const templates = {
-      java: `public class Main {
+  const templates = {
+    java: `public class Main {
     public static void main(String[] args) {
         System.out.println("Hello BO3!");
     }
 }`,
-      python: `print("Hello BO3!")`,
-      c: `#include <stdio.h>
+    python: `print("Hello BO3!")`,
+    c: `#include <stdio.h>
 
 int main() {
     printf("Hello BO3!");
     return 0;
 }`,
-      cpp: `#include <iostream>
+    cpp: `#include <iostream>
 using namespace std;
 
 int main() {
     cout << "Hello BO3!";
     return 0;
 }`
-    };
+  };
 
+  const [language, setLanguage] = useState("java");
+  const [code, setCode] = useState(templates.java);
+  const [output, setOutput] = useState("");
+  const [submissionStatus, setSubmissionStatus] = useState("Not submitted");
+  const [testResults, setTestResults] = useState([]);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const handleLanguageChange = (e) => {
+    const selectedLanguage = e.target.value;
+
+    setLanguage(selectedLanguage);
     setCode(templates[selectedLanguage]);
     setOutput("");
+    setTestResults([]);
+    setSubmissionStatus("Not submitted");
+    setIsSubmitted(false);
+  };
+
+  const runCode = () => {
+    if (!code.trim()) {
+      setOutput("Please enter your code before running.");
+      setSubmissionStatus("Invalid submission");
+      setTestResults([]);
+      setIsSubmitted(false);
+      return;
+    }
+
+    setOutput(
+      "Your code has been prepared for execution.\n\nActual compilation and execution require the BO3 backend API."
+    );
+
+    setSubmissionStatus("Waiting for backend execution");
+    setTestResults([]);
+    setIsSubmitted(false);
+  };
+
+  const submitCode = () => {
+    if (!code.trim()) {
+      setOutput("Please enter your code before submitting.");
+      setSubmissionStatus("Invalid submission");
+      return;
+    }
+
+    setSubmissionStatus("Submitted - backend evaluation pending");
+    setOutput(
+      "Your code submission is ready.\n\nConnect the backend API to compile the code and evaluate test cases."
+    );
+
+    setTestResults([]);
+    setIsSubmitted(true);
+  };
+
+  const pageStyle = {
+    minHeight: "100vh",
+    background: "#f3f5fb",
+    padding: "30px",
+    fontFamily: "Arial, sans-serif"
+  };
+
+  const cardStyle = {
+    background: "white",
+    padding: "25px",
+    borderRadius: "12px",
+    marginTop: "25px"
+  };
+
+  const buttonStyle = {
+    padding: "12px 25px",
+    border: "none",
+    borderRadius: "6px",
+    cursor: "pointer",
+    color: "white",
+    fontWeight: "bold"
   };
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      background: "#f3f5fb",
-      padding: "30px",
-      fontFamily: "Arial"
-    }}>
-      <button onClick={onBack}>
+    <div style={pageStyle}>
+      <button
+        onClick={onBack}
+        style={{
+          ...buttonStyle,
+          background: "#555",
+          padding: "10px 18px"
+        }}
+      >
         ← Back to Dashboard
       </button>
 
@@ -71,12 +117,7 @@ int main() {
         BO3 Code Editor
       </h1>
 
-      <div style={{
-        background: "white",
-        padding: "25px",
-        borderRadius: "12px",
-        marginTop: "25px"
-      }}>
+      <div style={cardStyle}>
         <h2>Problem 1: Hello World</h2>
 
         <p>Write a program to print Hello World.</p>
@@ -100,12 +141,14 @@ int main() {
           Write Your Code
         </h3>
 
-        <div style={{
-          marginTop: "12px",
-          borderRadius: "10px",
-          overflow: "hidden",
-          border: "1px solid #30364d"
-        }}>
+        <div
+          style={{
+            marginTop: "12px",
+            borderRadius: "10px",
+            overflow: "hidden",
+            border: "1px solid #30364d"
+          }}
+        >
           <Editor
             height="400px"
             language={language}
@@ -123,34 +166,101 @@ int main() {
           />
         </div>
 
-        <button
-          onClick={runCode}
+        <div
           style={{
-            marginTop: "20px",
-            padding: "12px 25px",
-            background: "#252b50",
-            color: "white",
-            border: "none",
-            borderRadius: "6px",
-            cursor: "pointer"
+            display: "flex",
+            gap: "12px",
+            flexWrap: "wrap",
+            marginTop: "20px"
           }}
         >
-          ▶ Run Code
-        </button>
+          <button
+            onClick={runCode}
+            style={{
+              ...buttonStyle,
+              background: "#252b50"
+            }}
+          >
+            ▶ Run Code
+          </button>
 
-        <div style={{
-          background: "#171b2e",
-          color: "#8df5b0",
-          padding: "20px",
-          borderRadius: "10px",
-          marginTop: "25px",
-          minHeight: "100px"
-        }}>
+          <button
+            onClick={submitCode}
+            style={{
+              ...buttonStyle,
+              background: "#168653"
+            }}
+          >
+            Submit Code
+          </button>
+        </div>
+
+        <div
+          style={{
+            background: "#f0f2fa",
+            padding: "18px",
+            borderRadius: "10px",
+            marginTop: "25px"
+          }}
+        >
+          <h3>Submission Status</h3>
+          <p>
+            <b>{submissionStatus}</b>
+          </p>
+        </div>
+
+        <div
+          style={{
+            background: "#171b2e",
+            color: "#8df5b0",
+            padding: "20px",
+            borderRadius: "10px",
+            marginTop: "20px",
+            minHeight: "120px"
+          }}
+        >
           <h3 style={{ color: "white" }}>Output</h3>
 
           <pre style={{ whiteSpace: "pre-wrap" }}>
             {output || "Your output will appear here..."}
           </pre>
+        </div>
+
+        <div
+          style={{
+            background: "white",
+            border: "1px solid #ddd",
+            padding: "20px",
+            borderRadius: "10px",
+            marginTop: "25px"
+          }}
+        >
+          <h3>Test Case Results</h3>
+
+          {testResults.length === 0 ? (
+            <p style={{ color: "#777" }}>
+              {isSubmitted
+                ? "Test cases are waiting for backend evaluation."
+                : "No test results available yet. Run or submit your code."}
+            </p>
+          ) : (
+            testResults.map((test, index) => (
+              <div
+                key={index}
+                style={{
+                  padding: "12px",
+                  marginTop: "10px",
+                  background: "#f3f5fb",
+                  borderRadius: "6px"
+                }}
+              >
+                <b>{test.name}</b>
+                <span style={{ marginLeft: "15px" }}>
+                  {test.status}
+                </span>
+              </div>
+            ))
+          )}
         </div>
       </div>
     </div>
